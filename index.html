@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مشروع 364</title>
+
+<style>
+
+:root{
+    --neon:#00e1ff;
+    --bg:#0a0a0a;
+    --panel:#111;
+    --text:#ffffff;
+}
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    padding:20px;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Consolas, monospace;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+h2{
+    color:var(--neon);
+    text-shadow:0 0 10px var(--neon);
+}
+
+/* =========================
+   TERMINAL
+========================= */
+
+.terminal{
+
+    width:95%;
+    max-width:900px;
+
+    background:var(--panel);
+
+    border:1px solid var(--neon);
+
+    border-radius:10px;
+
+    padding:20px;
+
+    box-shadow:
+        0 0 20px rgba(0,225,255,0.15);
+}
+
+textarea{
+
+    width:100%;
+    height:350px;
+
+    background:#000;
+
+    color:#fff;
+
+    border:1px solid #222;
+
+    border-radius:6px;
+
+    padding:15px;
+
+    resize:none;
+
+    outline:none;
+
+    margin-bottom:15px;
+}
+
+#input-row{
+
+    display:none;
+
+    background:#1a1a1a;
+
+    border:1px solid #444;
+
+    padding:15px;
+
+    border-radius:6px;
+
+    margin-bottom:15px;
+}
+
+#user-input{
+
+    width:60%;
+
+    background:transparent;
+
+    border:none;
+
+    border-bottom:2px solid var(--neon);
+
+    color:white;
+
+    outline:none;
+
+    margin-left:10px;
+
+    font-size:16px;
+}
+
+button{
+
+    background:transparent;
+
+    color:var(--neon);
+
+    border:2px solid var(--neon);
+
+    padding:10px 30px;
+
+    border-radius:6px;
+
+    cursor:pointer;
+
+    font-weight:bold;
+
+    transition:0.3s;
+}
+
+button:hover:not(:disabled){
+
+    background:var(--neon);
+
+    color:#000;
+
+    box-shadow:0 0 15px var(--neon);
+}
+
+button:disabled{
+
+    opacity:0.4;
+
+    cursor:not-allowed;
+}
+
+#output{
+
+    background:#000;
+
+    border-left:4px solid var(--neon);
+
+    padding:20px;
+
+    margin-top:15px;
+
+    min-height:120px;
+
+    color:#ddd;
+
+    white-space:pre-wrap;
+
+    border-radius:6px;
+}
+
+#status{
+
+    margin-bottom:10px;
+
+    color:var(--neon);
+
+    font-size:13px;
+}
+
+/* =========================
+   DFD
+========================= */
+
+.dfd-wrapper{
+
+    width:95%;
+    max-width:1250px;
+
+    margin-top:40px;
+
+    background:var(--panel);
+
+    border:1px solid var(--neon);
+
+    border-radius:10px;
+
+    padding:25px;
+
+    box-shadow:
+        0 0 20px rgba(0,225,255,0.15);
+
+    overflow:auto;
+}
+
+.dfd-title{
+
+    text-align:center;
+
+    margin-bottom:20px;
+
+    color:var(--neon);
+
+    text-shadow:0 0 10px var(--neon);
+}
+
+/* =========================
+   LEVEL BUTTONS
+========================= */
+
+.dfd-tabs{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:15px;
+
+    margin-bottom:25px;
+
+    flex-wrap:wrap;
+}
+
+.dfd-tab{
+
+    background:#111;
+
+    color:var(--neon);
+
+    border:1px solid var(--neon);
+
+    padding:10px 25px;
+
+    border-radius:6px;
+
+    cursor:pointer;
+
+    transition:0.3s;
+}
+
+.dfd-tab:hover{
+
+    background:var(--neon);
+
+    color:#000;
+}
+
+.dfd-tab.active{
+
+    background:var(--neon);
+
+    color:#000;
+
+    box-shadow:
+        0 0 15px var(--neon);
+}
+
+/* =========================
+   LEVELS
+========================= */
+
+.dfd-level{
+
+    display:none;
+
+    animation:fadeIn 0.5s ease;
+}
+
+.active-level{
+
+    display:block;
+}
+
+@keyframes fadeIn{
+
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* =========================
+   DFD CANVAS
+========================= */
+
+.dfd-canvas{
+
+    position:relative;
+
+    width:1100px;
+
+    height:650px;
+
+    margin:auto;
+}
+
+/* =========================
+   NODES
+========================= */
+
+.node{
+
+    position:absolute;
+
+    background:#1b1b1b;
+
+    border:2px solid var(--neon);
+
+    border-radius:12px;
+
+    padding:15px 20px;
+
+    text-align:center;
+
+    color:white;
+
+    cursor:pointer;
+
+    transition:0.3s;
+
+    box-shadow:
+        0 0 10px rgba(0,225,255,0.2);
+}
+
+.node:hover{
+
+    transform:scale(1.08);
+
+    background:#002b35;
+
+    box-shadow:
+        0 0 20px var(--neon),
+        0 0 40px rgba(0,225,255,0.5);
+}
+
+.process{
+
+    border-radius:50px;
+
+    background:#0d1820;
+}
+
+.data-store{
+
+    border-left:8px solid var(--neon);
+}
+
+/* =========================
+   ARROWS
+========================= */
+
+.flow{
+
+    position:absolute;
+
+    height:6px;
+
+    background:linear-gradient(
+        90deg,
+        rgba(0,225,255,0.2),
+        #00e1ff,
+        #ffffff
+    );
+
+    border-radius:10px;
+
+    box-shadow:
+        0 0 8px #00e1ff,
+        0 0 18px #00e1ff,
+        0 0 30px rgba(0,225,255,0.7);
+
+    animation:flowPulse 1.5s infinite;
+}
+
+/* HORIZONTAL */
+
+.flow.right::after{
+
+    content:'';
+
+    position:absolute;
+
+    right:-14px;
+    top:-5px;
+
+    border-top:8px solid transparent;
+    border-bottom:8px solid transparent;
+
+    border-left:16px solid #ffffff;
+}
+
+/* VERTICAL DOWN */
+
+.flow.down::after{
+
+    content:'';
+
+    position:absolute;
+
+    left:-5px;
+    bottom:-14px;
+
+    border-left:8px solid transparent;
+    border-right:8px solid transparent;
+
+    border-top:16px solid #ffffff;
+}
+
+@keyframes flowPulse{
+
+    0%{
+        opacity:0.5;
+    }
+
+    50%{
+        opacity:1;
+    }
+
+    100%{
+        opacity:0.5;
+    }
+}
+
+/* =========================
+   INFO BOX
+========================= */
+
+.info-box{
+
+    margin-top:25px;
+
+    background:#000;
+
+    border:1px solid #333;
+
+    border-radius:8px;
+
+    padding:18px;
+
+    min-height:90px;
+
+    color:#ccc;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>
+    صندوق فحص سياسة الارجاع
+</h2>
+
+<div id="status">
+    ● Initializing...
+</div>
+
+<!-- =========================
+     TERMINAL
+========================= -->
+
+<div class="terminal">
+
+<textarea id="code-input" spellcheck="false">
+def apple_trade_in_decision(m, s, p):
+
+    if not m:
+        return "رفض الطلب", "هذا الموديل قديم جداً."
+
+    elif not p:
+        return "إعادة تدوير", "الجهاز لا يعمل."
+
+    elif not s:
+        return "قيمة مخفضة", "كسر في الشاشة."
+
+    else:
+        return "قيمة كاملة", "مستوفٍ للشروط."
+
+
+print("--- Apple System ---")
+
+m_in = input("هل الموديل مدعوم؟: ")
+p_in = input("هل الجهاز يعمل؟: ")
+s_in = input("هل الشاشة سليمة؟: ")
+
+m = m_in.strip() == "نعم"
+p = p_in.strip() == "نعم"
+s = s_in.strip() == "نعم"
+
+res, explanation = apple_trade_in_decision(m, s, p)
+
+print(f"\nالقرار: {res}")
+print(f"التفاصيل: {explanation}")
+</textarea>
+
+<button id="run-btn" onclick="run()" disabled>
+    WAITING...
+</button>
+
+<div id="input-row">
+
+    <span id="prompt-text"></span>
+
+    <input
+        type="text"
+        id="user-input"
+        autocomplete="off"
+    >
+
+</div>
+
+<div id="output">
+    Console Ready.
+</div>
+
+</div>
+
+<!-- =========================
+     DFD
+========================= -->
+
+<div class="dfd-wrapper">
+
+<h2 class="dfd-title">
+    Apple Trade-In Interactive DFD
+</h2>
+
+<div class="dfd-tabs">
+
+    <button class="dfd-tab active"
+            onclick="showLevel('level0', this)">
+        Level 0
+    </button>
+
+    <button class="dfd-tab"
+            onclick="showLevel('level1', this)">
+        Level 1
+    </button>
+
+    <button class="dfd-tab"
+            onclick="showLevel('level2', this)">
+        Level 2
+    </button>
+
+</div>
+
+<!-- ================= LEVEL 0 ================= -->
+
+<div class="dfd-level active-level" id="level0">
+
+<div class="dfd-canvas">
+
+    <div class="node"
+         style="left:40px; top:250px;"
+         onclick="showInfo('customer')">
+        العميل
+    </div>
+
+    <div class="node process"
+         style="left:420px; top:220px;"
+         onclick="showInfo('system')">
+        0<br>
+        نظام Apple Trade-In
+    </div>
+
+    <div class="node"
+         style="right:40px; top:250px;"
+         onclick="showInfo('payment')">
+        نظام الدفع
+    </div>
+
+    <div class="flow right"
+         style="left:180px; top:285px; width:270px;">
+    </div>
+
+    <div class="flow right"
+         style="left:620px; top:285px; width:250px;">
+    </div>
+
+</div>
+</div>
+
+<!-- ================= LEVEL 1 ================= -->
+
+<div class="dfd-level" id="level1">
+
+<div class="dfd-canvas">
+
+    <div class="node"
+         style="left:40px; top:250px;"
+         onclick="showInfo('customer')">
+        العميل
+    </div>
+
+    <!-- PROCESSES -->
+
+    <div class="node process"
+         style="left:380px; top:80px;"
+         onclick="showInfo('p1')">
+        1.0<br>
+        التحقق من البيانات
+    </div>
+
+    <div class="node process"
+         style="left:380px; top:260px;"
+         onclick="showInfo('p2')">
+        2.0<br>
+        عرض الأجهزة
+    </div>
+
+    <div class="node process"
+         style="left:380px; top:440px;"
+         onclick="showInfo('p3')">
+        3.0<br>
+        تقييم الجهاز
+    </div>
+
+    <!-- DATA STORES -->
+
+    <div class="node data-store"
+         style="left:820px; top:110px;"
+         onclick="showInfo('d1')">
+        D1<br>
+        ملف الموديلات
+    </div>
+
+    <div class="node data-store"
+         style="left:820px; top:460px;"
+         onclick="showInfo('d2')">
+        D2<br>
+        ملف المعاملات
+    </div>
+
+    <!-- CONNECTED ARROWS -->
+
+    <!-- customer -> p2 -->
+
+    <div class="flow right"
+         style="left:170px; top:295px; width:250px;">
+    </div>
+
+    <!-- p1 -> p2 -->
+
+    <div class="flow down"
+         style="left:520px; top:170px; width:6px; height:90px;">
+    </div>
+
+    <!-- p2 -> p3 -->
+
+    <div class="flow down"
+         style="left:520px; top:350px; width:6px; height:90px;">
+    </div>
+
+    <!-- p1 -> d1 -->
+
+    <div class="flow right"
+         style="left:570px; top:145px; width:260px;">
+    </div>
+
+    <!-- p3 -> d2 -->
+
+    <div class="flow right"
+         style="left:570px; top:505px; width:260px;">
+    </div>
+
+</div>
+</div>
+
+<!-- ================= LEVEL 2 ================= -->
+
+<div class="dfd-level" id="level2">
+
+<div class="dfd-canvas">
+
+    <div class="node"
+         style="left:40px; top:250px;"
+         onclick="showInfo('customer')">
+        العميل
+    </div>
+
+    <!-- SUB PROCESSES -->
+
+    <div class="node process"
+         style="left:380px; top:80px;"
+         onclick="showInfo('p31')">
+        3.1<br>
+        فحص العيوب
+    </div>
+
+    <div class="node process"
+         style="left:380px; top:260px;"
+         onclick="showInfo('p32')">
+        3.2<br>
+        تقييم البرمجيات
+    </div>
+
+    <div class="node process"
+         style="left:380px; top:440px;"
+         onclick="showInfo('p33')">
+        3.3<br>
+        القيمة النهائية
+    </div>
+
+    <!-- DATA STORE -->
+
+    <div class="node data-store"
+         style="left:820px; top:260px;"
+         onclick="showInfo('d2')">
+        D2<br>
+        ملف المعاملات
+    </div>
+
+    <!-- CONNECTED ARROWS -->
+
+    <!-- customer -> p32 -->
+
+    <div class="flow right"
+         style="left:170px; top:295px; width:250px;">
+    </div>
+
+    <!-- p31 -> p32 -->
+
+    <div class="flow down"
+         style="left:520px; top:170px; width:6px; height:90px;">
+    </div>
+
+    <!-- p32 -> p33 -->
+
+    <div class="flow down"
+         style="left:520px; top:350px; width:6px; height:90px;">
+    </div>
+
+    <!-- p33 -> d2 -->
+
+    <div class="flow right"
+         style="left:570px; top:505px; width:260px;">
+    </div>
+
+</div>
+</div>
+
+<div class="info-box" id="dfd-info">
+    اختر أي عنصر لمعرفة التفاصيل.
+</div>
+
+</div>
+
+<!-- =========================
+     PYODIDE
+========================= -->
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+
+<script>
+
+let py;
+
+async function init(){
+
+    try{
+
+        py = await loadPyodide();
+
+        document.getElementById("status").innerText =
+            "● System Online";
+
+        document.getElementById("run-btn").innerText =
+            "RUN CODE";
+
+        document.getElementById("run-btn").disabled =
+            false;
+
+    }catch(e){
+
+        document.getElementById("status").innerText =
+            "● Load Error";
+    }
+}
+
+init();
+
+function ask(p){
+
+    return new Promise(r => {
+
+        const row =
+            document.getElementById("input-row");
+
+        const field =
+            document.getElementById("user-input");
+
+        document.getElementById("prompt-text").innerText = p;
+
+        row.style.display = "block";
+
+        field.value = "";
+
+        field.focus();
+
+        field.onkeydown = (e) => {
+
+            if(e.key === "Enter"){
+
+                row.style.display = "none";
+
+                r(field.value);
+            }
+        };
+    });
+}
+
+async function run(){
+
+    const out =
+        document.getElementById("output");
+
+    let rawCode =
+        document.getElementById("code-input").value;
+
+    out.innerText = "Running...\n";
+
+    try{
+
+        py.globals.set("js_input", ask);
+
+        let preparedCode =
+            rawCode.replace(/input\s*\(/g,
+            "await input(");
+
+        let wrappedCode =
+            "async def __wrapper():\n";
+
+        preparedCode.split('\n').forEach(line => {
+
+            wrappedCode += "    " + line + "\n";
+        });
+
+        wrappedCode += "\nawait __wrapper()";
+
+        await py.runPythonAsync(`
+import sys, io, builtins
+
+sys.stdout = io.StringIO()
+
+async def input_wrapper(p=""):
+    import __main__
+    val = await __main__.js_input(p)
+    return str(val)
+
+builtins.input = input_wrapper
+        `);
+
+        await py.runPythonAsync(wrappedCode);
+
+        const result =
+            py.runPython("sys.stdout.getvalue()");
+
+        out.innerText = result || "Finished.";
+
+    }catch(err){
+
+        out.innerText =
+            "Execution Error:\n" + err.message;
+    }
+}
+
+/* =========================
+   LEVEL SWITCHER
+========================= */
+
+function showLevel(levelId, btn){
+
+    document.querySelectorAll(".dfd-level")
+        .forEach(el => {
+            el.classList.remove("active-level");
+        });
+
+    document.getElementById(levelId)
+        .classList.add("active-level");
+
+    document.querySelectorAll(".dfd-tab")
+        .forEach(el => {
+            el.classList.remove("active");
+        });
+
+    btn.classList.add("active");
+}
+
+/* =========================
+   INFO
+========================= */
+
+function showInfo(id){
+
+    const info =
+        document.getElementById("dfd-info");
+
+    const data = {
+
+        customer:
+        "العميل يرسل بيانات الجهاز للنظام.",
+
+        payment:
+        "نظام الدفع يتحقق من الدفع.",
+
+        system:
+        "النظام الرئيسي المسؤول عن تقييم الأجهزة.",
+
+        p1:
+        "التحقق من بيانات العميل.",
+
+        p2:
+        "عرض الأجهزة المدعومة.",
+
+        p3:
+        "تقييم الجهاز واتخاذ القرار.",
+
+        p31:
+        "فحص الشاشة والهيكل الخارجي.",
+
+        p32:
+        "اختبار النظام والكاميرا والبطارية.",
+
+        p33:
+        "إصدار القيمة النهائية.",
+
+        d1:
+        "قاعدة بيانات الموديلات.",
+
+        d2:
+        "قاعدة بيانات المعاملات."
+    };
+
+    info.innerText = data[id];
+}
+
+</script>
+
+</body>
+</html>
